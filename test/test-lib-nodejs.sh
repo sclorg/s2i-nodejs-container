@@ -185,6 +185,8 @@ run_client_test_suite() {
   local cmd="npm test"
   # Skip style check tests
   [ "$1" == "prom-client" ] && cmd="sed -i.bak 's/&& npm run check-prettier //g' package.json && $cmd"
+  # Fix cloudevents ESM/CJS compatibility - use ESM loader instead of CommonJS require
+  [ "$1" == "cloudevents" ] && cmd="sed -i.bak 's/--require ts-node\/register/--loader ts-node\/esm/g' package.json && $cmd"
   docker run --user=100001 $(ct_mount_ca_file) -e CI=true --rm --cidfile=${cid_file} ${IMAGE_NAME}-$1 bash -c "$cmd"
 }
 
