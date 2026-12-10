@@ -146,6 +146,11 @@ prepare() {
         REPO="${PREFIX^^}"_REPO
         REVISION="${PREFIX^^}"_REVISION
         prepare_client_repo "${test_dir}/$1" "${!REPO}" "${!REVISION}"
+        # CloudEvents v10.0.0 uses mocha 10.8.2 which has yargs compatibility issues on Node.js 26+
+        # Patch package.json to use mocha 12 which fixes the ES module compatibility issue
+        if [ "$1" == "cloudevents" ]; then
+          sed -i.bak 's/"mocha": "\^10\.1\.0"/"mocha": "^12.0.0"/' "${test_dir}/$1/package.json"
+        fi
       else
         echo "Please specify a valid test application"
         return 1
